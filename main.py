@@ -97,11 +97,13 @@ def rt(bm,bk,wm,wk,sd,q):
  for dp in range(1,17):
   ND=0
   try:
-   sc=[]
+   W=lambda a,b:-sr(*nb,1-sd,dp-1,a,b,1,0 if mv[2] else q+1)
+   sc=[];al=-1<<20
    for mv in om:
     nb=ap(bm,bk,wm,wk,sd,mv)
-    s=-sr(*nb,1-sd,dp-1,-1<<20,1<<20,1,0 if mv[2] else q+1)
-    sc.append((s,mv))
+    s=W(-1<<20,1<<20)if not sc else W(-al-1,-al)
+    if sc and s>al:s=W(-1<<20,-al)
+    sc.append((s,mv));al=max(al,s)
    sc.sort(reverse=True)
    bs=sc[0][1];om=[m for _,m in sc]
   except A:
