@@ -13,7 +13,8 @@ for s in range(32):
   x=r+2*a;y=f+2*b
   if 0<=x<8 and 0<=y<8:JP[s][d]=x*4+(y>>1)
 DR=(((0,1),(2,3)),((0,1,2,3),)*2)
-TT={};HI=[0]*2048;ND=0;BG=6000
+TT={};HI=[0]*2048;ND=0;BG=9000
+mj=lambda v,p:v-p if v>99900 else v+p if v<-99900 else v
 class A(Exception):...
 def jp(s,k,oc,th,tk,ph,ms,sd):
  a=0
@@ -49,19 +50,19 @@ def ev(bm,bk,wm,wk,sd):
    b=m&-m;q=b.bit_length()-1;m^=b
    x=q if g>0 else 31-q;a+=g*v;p+=g*t[x];n+=1
  s=a+p+a*(24-n)//96
- return s if sd==0 else -s
+ return s*(1-2*sd)
 def sr(bm,bk,wm,wk,sd,dp,al,be,pl,q):
  global ND
  ND+=1
  if ND>BG:raise A
  if q>=40:return 0
- K=bm|bk<<32|wm<<64|wk<<96|sd<<128|q<<129
+ K=(bm,bk,wm,wk,sd,q)
  e=TT.get(K);tm=None
  if e and e[0]>=dp:
   _,f,v,tm=e
-  s=v-pl if v>99900 else v+pl if v<-99900 else v
-  if f==2:al=max(al,s)
-  elif f==1:return s
+  s=mj(v,pl)
+  if f==1:al=max(al,s)
+  elif f==0:return s
   else:be=min(be,s)
   if al>=be:return s
  ms=gen(bm,bk,wm,wk,sd)
@@ -86,8 +87,7 @@ def sr(bm,bk,wm,wk,sd,dp,al,be,pl,q):
   if al>=be:break
  if al>=be and not bmv[2]:
   HI[sd<<10|bmv[0]<<5|bmv[1]]+=dp*dp
- v=best+pl if best>99900 else best-pl if best<-99900 else best
- TT[K]=(dp,1 if a0<best<b0 else 2 if best>=b0 else 3,v,bmv)
+ TT[K]=(dp,(best>=b0)-(best<=a0),mj(best,-pl),bmv)
  return best
 def rt(bm,bk,wm,wk,sd,q):
  global ND
@@ -97,15 +97,15 @@ def rt(bm,bk,wm,wk,sd,q):
  for dp in range(1,17):
   ND=0
   try:
-   sc=[];al=-1<<20
+   sc=[]
    for mv in om:
     nb=ap(bm,bk,wm,wk,sd,mv)
-    s=-sr(*nb,1-sd,dp-1,-1<<20,-al,1,0 if mv[2] else q+1)
+    s=-sr(*nb,1-sd,dp-1,-1<<20,1<<20,1,0 if mv[2] else q+1)
     sc.append((s,mv))
-    if s>al:al=s
    sc.sort(reverse=True)
    bs=sc[0][1];om=[m for _,m in sc]
   except A:
+   if sc:bs=max(sc)[1]
    break
  return bs or ms[0]
 def post(p,b):
@@ -124,7 +124,7 @@ def ch(bm,bk,wm,wk,sd,q,lg):
  s=''.join("abcdefgh"[(x&3)*2+((x>>2)&1)]+str((x>>2)+1)for x in mv[4])
  return s if s in lg else lg[0]
 while 1:
- g=post("/game",{})
+ g=post("/game",{});TT.clear()
  if g["status"]=="done":break
  while g["status"]=="your_move":
   bm,bk,wm,wk,sd,q=ps(g["position"])
